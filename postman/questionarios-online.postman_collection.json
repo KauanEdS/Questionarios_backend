@@ -1,0 +1,341 @@
+{
+  "info": {
+    "name": "Questionarios Online API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "exec": [
+          "const total = Number(pm.environment.get('quantidadePerguntas') || 0);",
+          "const respostas = [];",
+          "",
+          "for (let i = 1; i <= total; i++) {",
+          "  const perguntaId = pm.environment.get(`pergunta${i}Id`);",
+          "  const alternativaId = pm.environment.get(`alternativaCorreta${i}Id`);",
+          "",
+          "  if (perguntaId && alternativaId) {",
+          "    respostas.push({",
+          "      perguntaId: Number(perguntaId),",
+          "      alternativaId: Number(alternativaId)",
+          "    });",
+          "  }",
+          "}",
+          "",
+          "if (respostas.length > 0) {",
+          "  pm.environment.set('respostasQuestionarioJson', JSON.stringify({ respostas }, null, 2));",
+          "}"
+        ],
+        "type": "text/javascript"
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "exec": [
+          "let json;",
+          "",
+          "try {",
+          "  json = pm.response.json();",
+          "} catch (error) {",
+          "  json = null;",
+          "}",
+          "",
+          "function possuiGabarito(questionario) {",
+          "  return questionario",
+          "    && Array.isArray(questionario.perguntas)",
+          "    && questionario.perguntas.some(pergunta =>",
+          "      Array.isArray(pergunta.alternativas)",
+          "      && pergunta.alternativas.some(alternativa => Object.prototype.hasOwnProperty.call(alternativa, 'correta'))",
+          "    );",
+          "}",
+          "",
+          "function obterQuestionarioComGabarito(payload) {",
+          "  if (possuiGabarito(payload)) {",
+          "    return payload;",
+          "  }",
+          "",
+          "  if (Array.isArray(payload)) {",
+          "    const questionarioId = Number(pm.environment.get('questionarioId'));",
+          "    return payload.find(item => item.id === questionarioId && possuiGabarito(item))",
+          "      || payload.find(possuiGabarito)",
+          "      || null;",
+          "  }",
+          "",
+          "  return null;",
+          "}",
+          "",
+          "const questionario = obterQuestionarioComGabarito(json);",
+          "",
+          "if (questionario) {",
+          "  if (questionario.id) {",
+          "    pm.environment.set('questionarioId', questionario.id);",
+          "  }",
+          "",
+          "  const totalAnterior = Number(pm.environment.get('quantidadePerguntas') || 0);",
+          "  for (let i = 1; i <= totalAnterior; i++) {",
+          "    pm.environment.unset(`pergunta${i}Id`);",
+          "    pm.environment.unset(`alternativaCorreta${i}Id`);",
+          "  }",
+          "",
+          "  const respostas = [];",
+          "  questionario.perguntas.forEach((pergunta, index) => {",
+          "    const numero = index + 1;",
+          "    const correta = pergunta.alternativas.find(alternativa => alternativa.correta);",
+          "",
+          "    pm.environment.set(`pergunta${numero}Id`, pergunta.id);",
+          "    pm.environment.set(`alternativaCorreta${numero}Id`, correta.id);",
+          "",
+          "    respostas.push({",
+          "      perguntaId: pergunta.id,",
+          "      alternativaId: correta.id",
+          "    });",
+          "  });",
+          "",
+          "  pm.environment.set('quantidadePerguntas', questionario.perguntas.length);",
+          "  pm.environment.set('respostasQuestionarioJson', JSON.stringify({ respostas }, null, 2));",
+          "}"
+        ],
+        "type": "text/javascript"
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "Professor",
+      "item": [
+        {
+          "name": "Cadastrar professor",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Professor Exemplo\",\n  \"email\": \"professor@example.com\",\n  \"senha\": \"senha-exemplo\"\n}"
+            },
+            "url": "{{baseUrl}}/professores"
+          }
+        },
+        {
+          "name": "Listar professores",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{jwt}}", "type": "string" }] },
+            "method": "GET",
+            "url": "{{baseUrl}}/professores"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login professor",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.environment.set('jwt', json.token);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"professor@example.com\",\n  \"senha\": \"senha-exemplo\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Aluno",
+      "item": [
+        {
+          "name": "Cadastrar aluno",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.environment.set('alunoId', json.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{jwt}}", "type": "string" }] },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Aluno Exemplo\",\n  \"email\": \"aluno@example.com\",\n  \"matricula\": \"2026001\"\n}"
+            },
+            "url": "{{baseUrl}}/alunos"
+          }
+        },
+        {
+          "name": "Listar alunos",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{jwt}}", "type": "string" }] },
+            "method": "GET",
+            "url": "{{baseUrl}}/alunos"
+          }
+        },
+        {
+          "name": "Buscar aluno por ID",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{jwt}}", "type": "string" }] },
+            "method": "GET",
+            "url": "{{baseUrl}}/alunos/{{alunoId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Questionario",
+      "item": [
+        {
+          "name": "Criar questionario",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.environment.set('questionarioId', json.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{jwt}}", "type": "string" }] },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Questionario de Backend\",\n  \"descricao\": \"Avaliacao sobre Spring Boot\",\n  \"tempoValidadeTokenEmMinutos\": 60,\n  \"perguntas\": [\n    {\n      \"enunciado\": \"Qual anotacao cria um controller REST no Spring?\",\n      \"tipo\": \"OBJETIVA\",\n      \"pontuacao\": 5,\n      \"alternativas\": [\n        { \"texto\": \"@RestController\", \"correta\": true },\n        { \"texto\": \"@Entity\", \"correta\": false },\n        { \"texto\": \"@Repository\", \"correta\": false }\n      ]\n    },\n    {\n      \"enunciado\": \"Qual dependencia facilita persistencia com JPA?\",\n      \"tipo\": \"OBJETIVA\",\n      \"pontuacao\": 5,\n      \"alternativas\": [\n        { \"texto\": \"spring-boot-starter-web\", \"correta\": false },\n        { \"texto\": \"spring-boot-starter-data-jpa\", \"correta\": true },\n        { \"texto\": \"spring-boot-starter-mail\", \"correta\": false }\n      ]\n    }\n  ]\n}"
+            },
+            "url": "{{baseUrl}}/questionarios"
+          }
+        },
+        {
+          "name": "Listar questionarios",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{jwt}}", "type": "string" }] },
+            "method": "GET",
+            "url": "{{baseUrl}}/questionarios"
+          }
+        },
+        {
+          "name": "Buscar questionario por ID",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{jwt}}", "type": "string" }] },
+            "method": "GET",
+            "url": "{{baseUrl}}/questionarios/{{questionarioId}}"
+          }
+        },
+        {
+          "name": "Adicionar pergunta",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{jwt}}", "type": "string" }] },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"enunciado\": \"JWT normalmente e enviado em qual header?\",\n  \"tipo\": \"OBJETIVA\",\n  \"pontuacao\": 2,\n  \"alternativas\": [\n    { \"texto\": \"Authorization\", \"correta\": true },\n    { \"texto\": \"Content-Type\", \"correta\": false },\n    { \"texto\": \"Accept\", \"correta\": false }\n  ]\n}"
+            },
+            "url": "{{baseUrl}}/questionarios/{{questionarioId}}/perguntas"
+          }
+        },
+        {
+          "name": "Enviar para aluno",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.environment.set('tokenAcesso', json.token);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{jwt}}", "type": "string" }] },
+            "method": "POST",
+            "url": "{{baseUrl}}/questionarios/{{questionarioId}}/enviar/{{alunoId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Acesso do Aluno",
+      "item": [
+        {
+          "name": "Acessar questionario por token",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/questionarios/acesso/{{tokenAcesso}}"
+          }
+        },
+        {
+          "name": "Responder questionario",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{{respostasQuestionarioJson}}"
+            },
+            "url": "{{baseUrl}}/questionarios/responder/{{tokenAcesso}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Resultado",
+      "item": [
+        {
+          "name": "Resultado por token",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/resultados/{{tokenAcesso}}"
+          }
+        },
+        {
+          "name": "Respostas por token",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/respostas/{{tokenAcesso}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Estatisticas",
+      "item": [
+        {
+          "name": "Estatisticas do questionario",
+          "request": {
+            "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{jwt}}", "type": "string" }] },
+            "method": "GET",
+            "url": "{{baseUrl}}/questionarios/{{questionarioId}}/estatisticas"
+          }
+        }
+      ]
+    }
+  ]
+}

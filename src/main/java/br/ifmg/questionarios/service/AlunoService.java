@@ -44,6 +44,24 @@ public class AlunoService {
                 .toList();
     }
 
+    @Transactional
+    public AlunoResponse atualizar(Long id, AlunoRequest request) {
+        Aluno aluno = buscarEntidadePorId(id);
+
+        if (alunoRepository.existsByEmailAndIdNot(request.email(), id)) {
+            throw new BusinessException("Ja existe aluno cadastrado com este email");
+        }
+        if (alunoRepository.existsByMatriculaAndIdNot(request.matricula(), id)) {
+            throw new BusinessException("Ja existe aluno cadastrado com esta matricula");
+        }
+
+        aluno.setNome(request.nome());
+        aluno.setEmail(request.email());
+        aluno.setMatricula(request.matricula());
+
+        return new AlunoResponse(alunoRepository.save(aluno));
+    }
+
     @Transactional(readOnly = true)
     public Aluno buscarEntidadePorId(Long id) {
         return alunoRepository.findById(id)

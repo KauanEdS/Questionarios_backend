@@ -41,6 +41,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/professores").permitAll()
                         .requestMatchers(
                                 "/auth/login",
+                                "/auth/recover-token",
+                                "/auth/new-password",
                                 "/questionarios/acesso/**",
                                 "/questionarios/responder/**",
                                 "/resultados/**",

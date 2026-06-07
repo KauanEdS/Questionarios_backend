@@ -1,6 +1,9 @@
 package br.ifmg.questionarios.service;
 
 import br.ifmg.questionarios.dto.ProfessorRequest;
+import br.ifmg.questionarios.dto.ProfessorEmailUpdateRequest;
+import br.ifmg.questionarios.dto.ProfessorNameUpdateRequest;
+import br.ifmg.questionarios.dto.ProfessorPasswordUpdateRequest;
 import br.ifmg.questionarios.dto.ProfessorResponse;
 import br.ifmg.questionarios.entity.Professor;
 import br.ifmg.questionarios.exception.BusinessException;
@@ -51,6 +54,42 @@ public class ProfessorService implements UserDetailsService {
         return professorRepository.findAll().stream()
                 .map(ProfessorResponse::new)
                 .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public ProfessorResponse buscarPerfil(String professorEmail) {
+        return new ProfessorResponse(buscarPorEmail(professorEmail));
+    }
+
+    @Transactional
+    public ProfessorResponse atualizarNome(String professorEmail, ProfessorNameUpdateRequest request) {
+        Professor professor = buscarPorEmail(professorEmail);
+        professor.setNome(request.nome());
+        return new ProfessorResponse(professorRepository.save(professor));
+    }
+
+    @Transactional
+    public ProfessorResponse atualizarEmail(String professorEmail, ProfessorEmailUpdateRequest request) {
+        Professor professor = buscarPorEmail(professorEmail);
+
+        if (professorRepository.existsByEmailAndIdNot(request.email(), professor.getId())) {
+            throw new BusinessException("Ja existe professor cadastrado com este email");
+        }
+
+        professor.setEmail(request.email());
+        return new ProfessorResponse(professorRepository.save(professor));
+    }
+
+    @Transactional
+    public void alterarSenha(String professorEmail, ProfessorPasswordUpdateRequest request) {
+        Professor professor = buscarPorEmail(professorEmail);
+
+        if (!passwordEncoder.matches(request.senhaAtual(), professor.getSenha())) {
+            throw new BusinessException("Senha atual invalida");
+        }
+
+        professor.setSenha(passwordEncoder.encode(request.novaSenha()));
+        professorRepository.save(professor);
     }
 
     @Override

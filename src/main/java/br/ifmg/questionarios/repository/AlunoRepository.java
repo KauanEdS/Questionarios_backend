@@ -8,4 +8,8 @@ public interface AlunoRepository extends JpaRepository<Aluno, Long> {
     boolean existsByEmail(String email);
 
     boolean existsByMatricula(String matricula);
+
+    boolean existsByEmailAndIdNot(String email, Long id);
+
+    boolean existsByMatriculaAndIdNot(String matricula, Long id);
 }

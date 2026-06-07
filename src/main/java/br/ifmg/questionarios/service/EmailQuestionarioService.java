@@ -11,6 +11,8 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
+import java.time.Instant;
+
 @Service
 public class EmailQuestionarioService {
 
@@ -60,6 +62,34 @@ public class EmailQuestionarioService {
         }
     }
 
+    public void enviarRecuperacaoSenha(String email, String link, String token, Instant expiration) {
+        JavaMailSender mailSender = mailSenderProvider.getIfAvailable();
+        if (mailSender == null || !StringUtils.hasText(mailHost) || !StringUtils.hasText(from)) {
+            registrarRecuperacaoSenhaNoLog(email, link, token, expiration);
+            return;
+        }
+
+        try {
+            SimpleMailMessage message = new SimpleMailMessage();
+            message.setFrom(from);
+            message.setTo(email);
+            message.setSubject("Recuperacao de senha");
+            message.setText("""
+                    Ola.
+
+                    Acesse o link para definir uma nova senha:
+                    %s
+
+                    Token: %s
+                    Valido ate: %s
+                    """.formatted(link, token, expiration));
+            mailSender.send(message);
+        } catch (MailException ex) {
+            logger.warn("Falha ao enviar email de recuperacao. Link registrado para teste. Motivo: {}", ex.getMessage());
+            registrarRecuperacaoSenhaNoLog(email, link, token, expiration);
+        }
+    }
+
     private void registrarLinkNoLog(TokenAcesso tokenAcesso, String link) {
         logger.info("Link de questionario gerado para {} <{}>: {} | token={} | validade={}",
                 tokenAcesso.getAluno().getNome(),
@@ -67,5 +97,13 @@ public class EmailQuestionarioService {
                 link,
                 tokenAcesso.getToken(),
                 tokenAcesso.getDataExpiracao());
+    }
+
+    private void registrarRecuperacaoSenhaNoLog(String email, String link, String token, Instant expiration) {
+        logger.info("Link de recuperacao de senha gerado para {}: {} | token={} | validade={}",
+                email,
+                link,
+                token,
+                expiration);
     }
 }

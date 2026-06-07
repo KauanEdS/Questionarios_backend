@@ -1,0 +1,744 @@
+{
+  "info": {
+    "name": "Questionarios Online API - v2",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Versao com endpoints de recuperacao de senha de professor."
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "exec": [
+          "const total = Number(pm.environment.get('quantidadePerguntas') || 0);",
+          "const respostas = [];",
+          "",
+          "for (let i = 1; i <= total; i++) {",
+          "  const perguntaId = pm.environment.get(`pergunta${i}Id`);",
+          "  const alternativaId = pm.environment.get(`alternativaCorreta${i}Id`);",
+          "",
+          "  if (perguntaId && alternativaId) {",
+          "    respostas.push({",
+          "      perguntaId: Number(perguntaId),",
+          "      alternativaId: Number(alternativaId)",
+          "    });",
+          "  }",
+          "}",
+          "",
+          "if (respostas.length > 0) {",
+          "  pm.environment.set('respostasQuestionarioJson', JSON.stringify({ respostas }, null, 2));",
+          "}"
+        ],
+        "type": "text/javascript"
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "exec": [
+          "let json;",
+          "",
+          "try {",
+          "  json = pm.response.json();",
+          "} catch (error) {",
+          "  json = null;",
+          "}",
+          "",
+          "function possuiGabarito(questionario) {",
+          "  return questionario",
+          "    && Array.isArray(questionario.perguntas)",
+          "    && questionario.perguntas.some(pergunta =>",
+          "      Array.isArray(pergunta.alternativas)",
+          "      && pergunta.alternativas.some(alternativa => Object.prototype.hasOwnProperty.call(alternativa, 'correta'))",
+          "    );",
+          "}",
+          "",
+          "function obterQuestionarioComGabarito(payload) {",
+          "  if (possuiGabarito(payload)) {",
+          "    return payload;",
+          "  }",
+          "",
+          "  if (Array.isArray(payload)) {",
+          "    const questionarioId = Number(pm.environment.get('questionarioId'));",
+          "    return payload.find(item => item.id === questionarioId && possuiGabarito(item))",
+          "      || payload.find(possuiGabarito)",
+          "      || null;",
+          "  }",
+          "",
+          "  return null;",
+          "}",
+          "",
+          "const questionario = obterQuestionarioComGabarito(json);",
+          "",
+          "if (questionario) {",
+          "  if (questionario.id) {",
+          "    pm.environment.set('questionarioId', questionario.id);",
+          "  }",
+          "",
+          "  const totalAnterior = Number(pm.environment.get('quantidadePerguntas') || 0);",
+          "  for (let i = 1; i <= totalAnterior; i++) {",
+          "    pm.environment.unset(`pergunta${i}Id`);",
+          "    pm.environment.unset(`alternativaCorreta${i}Id`);",
+          "  }",
+          "",
+          "  const respostas = [];",
+          "  questionario.perguntas.forEach((pergunta, index) => {",
+          "    const numero = index + 1;",
+          "    const correta = pergunta.alternativas.find(alternativa => alternativa.correta);",
+          "",
+          "    pm.environment.set(`pergunta${numero}Id`, pergunta.id);",
+          "    pm.environment.set(`alternativaCorreta${numero}Id`, correta.id);",
+          "",
+          "    respostas.push({",
+          "      perguntaId: pergunta.id,",
+          "      alternativaId: correta.id",
+          "    });",
+          "  });",
+          "",
+          "  pm.environment.set('quantidadePerguntas', questionario.perguntas.length);",
+          "  pm.environment.set('respostasQuestionarioJson', JSON.stringify({ respostas }, null, 2));",
+          "}"
+        ],
+        "type": "text/javascript"
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "Professor",
+      "item": [
+        {
+          "name": "Cadastrar professor",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"{{professorNome}}\",\n  \"email\": \"{{professorEmail}}\",\n  \"senha\": \"{{professorSenha}}\"\n}"
+            },
+            "url": "{{baseUrl}}/professores"
+          }
+        },
+        {
+          "name": "Listar professores",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": "{{baseUrl}}/professores"
+          }
+        },
+        {
+          "name": "Meu perfil",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": "{{baseUrl}}/professores/me"
+          }
+        },
+        {
+          "name": "Atualizar meu nome",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) {",
+                  "  const json = pm.response.json();",
+                  "  pm.environment.set('professorNome', json.nome);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"{{professorNomeAtualizado}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/professores/me/nome",
+            "description": "Atualiza somente o nome do professor autenticado."
+          }
+        },
+        {
+          "name": "Atualizar meu email",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) {",
+                  "  const json = pm.response.json();",
+                  "  pm.environment.set('professorEmail', json.email);",
+                  "  pm.environment.unset('jwt');",
+                  "  console.log('Email atualizado. Faca login novamente para gerar JWT com o novo email.');",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{professorEmailAtualizado}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/professores/me/email",
+            "description": "Atualiza somente o email do professor autenticado. Apos alterar, faca login novamente."
+          }
+        }
+      ]
+    },
+    {
+      "name": "seguranca",
+      "item": [
+        {
+          "name": "Login professor",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.environment.set('jwt', json.token);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{professorEmail}}\",\n  \"senha\": \"{{professorSenha}}\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Recuperar senha",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 204', function () { pm.response.to.have.status(204); });",
+                  "console.log('Se o SMTP estiver configurado, confira o email. Se nao estiver, copie o token do log da aplicacao para recoverToken.');"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{professorEmail}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/auth/recover-token",
+            "description": "Gera o token de recuperacao para o professor. Copie o token recebido por email ou registrado no log para a variavel recoverToken."
+          }
+        },
+        {
+          "name": "Digitar nova senha",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 204', function () { pm.response.to.have.status(204); });",
+                  "if (pm.response.code === 204) { pm.environment.set('professorSenha', pm.environment.get('novaSenha')); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{recoverToken}}\",\n  \"password\": \"{{novaSenha}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/auth/new-password",
+            "description": "Atualiza a senha usando o token de recuperacao. Apos sucesso, a variavel professorSenha recebe novaSenha."
+          }
+        },
+        {
+          "name": "Alterar minha senha",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 204', function () { pm.response.to.have.status(204); });",
+                  "if (pm.response.code === 204) {",
+                  "  pm.environment.set('professorSenha', pm.environment.get('novaSenha'));",
+                  "  pm.environment.unset('jwt');",
+                  "  console.log('Senha atualizada. Faca login novamente com a nova senha.');",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"senhaAtual\": \"{{professorSenha}}\",\n  \"novaSenha\": \"{{novaSenha}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/professores/me/senha",
+            "description": "Altera a senha do professor autenticado validando a senha atual."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Aluno",
+      "item": [
+        {
+          "name": "Cadastrar aluno",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.environment.set('alunoId', json.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"Aluno Exemplo\",\n  \"email\": \"aluno@example.com\",\n  \"matricula\": \"2026001\"\n}"
+            },
+            "url": "{{baseUrl}}/alunos"
+          }
+        },
+        {
+          "name": "Listar alunos",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": "{{baseUrl}}/alunos"
+          }
+        },
+        {
+          "name": "Buscar aluno por ID",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": "{{baseUrl}}/alunos/{{alunoId}}"
+          }
+        },
+        {
+          "name": "Atualizar aluno",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) {",
+                  "  const json = pm.response.json();",
+                  "  pm.environment.set('alunoId', json.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nome\": \"{{alunoNomeAtualizado}}\",\n  \"email\": \"{{alunoEmailAtualizado}}\",\n  \"matricula\": \"{{alunoMatriculaAtualizada}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/alunos/{{alunoId}}",
+            "description": "Atualiza nome, email e matricula do aluno."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Questionario",
+      "item": [
+        {
+          "name": "Criar questionario",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.environment.set('questionarioId', json.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Questionario de Backend\",\n  \"descricao\": \"Avaliacao sobre Spring Boot\",\n  \"tempoValidadeTokenEmMinutos\": 60,\n  \"perguntas\": [\n    {\n      \"enunciado\": \"Qual anotacao cria um controller REST no Spring?\",\n      \"tipo\": \"OBJETIVA\",\n      \"pontuacao\": 5,\n      \"alternativas\": [\n        { \"texto\": \"@RestController\", \"correta\": true },\n        { \"texto\": \"@Entity\", \"correta\": false },\n        { \"texto\": \"@Repository\", \"correta\": false }\n      ]\n    },\n    {\n      \"enunciado\": \"Qual dependencia facilita persistencia com JPA?\",\n      \"tipo\": \"OBJETIVA\",\n      \"pontuacao\": 5,\n      \"alternativas\": [\n        { \"texto\": \"spring-boot-starter-web\", \"correta\": false },\n        { \"texto\": \"spring-boot-starter-data-jpa\", \"correta\": true },\n        { \"texto\": \"spring-boot-starter-mail\", \"correta\": false }\n      ]\n    }\n  ]\n}"
+            },
+            "url": "{{baseUrl}}/questionarios"
+          }
+        },
+        {
+          "name": "Listar questionarios",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": "{{baseUrl}}/questionarios"
+          }
+        },
+        {
+          "name": "Buscar questionario por ID",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": "{{baseUrl}}/questionarios/{{questionarioId}}"
+          }
+        },
+        {
+          "name": "Adicionar pergunta",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"enunciado\": \"JWT normalmente e enviado em qual header?\",\n  \"tipo\": \"OBJETIVA\",\n  \"pontuacao\": 2,\n  \"alternativas\": [\n    { \"texto\": \"Authorization\", \"correta\": true },\n    { \"texto\": \"Content-Type\", \"correta\": false },\n    { \"texto\": \"Accept\", \"correta\": false }\n  ]\n}"
+            },
+            "url": "{{baseUrl}}/questionarios/{{questionarioId}}/perguntas"
+          }
+        },
+        {
+          "name": "Enviar para aluno",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "pm.environment.set('tokenAcesso', json.token);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "url": "{{baseUrl}}/questionarios/{{questionarioId}}/enviar/{{alunoId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Acesso do Aluno",
+      "item": [
+        {
+          "name": "Acessar questionario por token",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/questionarios/acesso/{{tokenAcesso}}"
+          }
+        },
+        {
+          "name": "Responder questionario",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{{respostasQuestionarioJson}}"
+            },
+            "url": "{{baseUrl}}/questionarios/responder/{{tokenAcesso}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Resultado",
+      "item": [
+        {
+          "name": "Resultado por token",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/resultados/{{tokenAcesso}}"
+          }
+        },
+        {
+          "name": "Respostas por token",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/respostas/{{tokenAcesso}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Estatisticas",
+      "item": [
+        {
+          "name": "Estatisticas do questionario",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{jwt}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "url": "{{baseUrl}}/questionarios/{{questionarioId}}/estatisticas"
+          }
+        }
+      ]
+    }
+  ]
+}

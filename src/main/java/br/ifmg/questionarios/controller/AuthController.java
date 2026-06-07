@@ -2,6 +2,8 @@ package br.ifmg.questionarios.controller;
 
 import br.ifmg.questionarios.dto.AuthLoginRequest;
 import br.ifmg.questionarios.dto.AuthLoginResponse;
+import br.ifmg.questionarios.dto.NewPasswordDTO;
+import br.ifmg.questionarios.dto.RequestTokenDTO;
 import br.ifmg.questionarios.service.AuthService;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -25,5 +27,17 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<AuthLoginResponse> login(@RequestBody @Valid AuthLoginRequest request) {
         return ResponseEntity.ok(authService.login(request));
+    }
+
+    @PostMapping("/recover-token")
+    public ResponseEntity<Void> createRecoverToken(@RequestBody @Valid RequestTokenDTO request) {
+        authService.createRecoverToken(request);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/new-password")
+    public ResponseEntity<Void> newPassword(@RequestBody @Valid NewPasswordDTO request) {
+        authService.saveNewPassword(request);
+        return ResponseEntity.noContent().build();
     }
 }

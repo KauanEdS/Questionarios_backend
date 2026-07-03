@@ -1,4 +1,4 @@
-package br.ifmg.questionarios.controller;
+package br.ifmg.questionarios.resources;
 
 import br.ifmg.questionarios.dto.AlunoRequestDTO;
 import br.ifmg.questionarios.dto.AlunoResponseDTO;
@@ -26,11 +26,11 @@ import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
 @RequestMapping("/alunos")
 @Tag(name = "Alunos", description = "Cadastro e listagem de alunos")
 @SecurityRequirement(name = "bearerAuth")
-public class AlunoController {
+public class AlunoResource {
 
     private final AlunoService alunoService;
 
-    public AlunoController(AlunoService alunoService) {
+    public AlunoResource(AlunoService alunoService) {
         this.alunoService = alunoService;
     }
 
@@ -67,6 +67,6 @@ public class AlunoController {
     }
 
     private void adicionarLinks(AlunoResponseDTO response) {
-        response.add(linkTo(methodOn(AlunoController.class).buscar(response.getId())).withSelfRel());
+        response.add(linkTo(methodOn(AlunoResource.class).buscar(response.getId())).withSelfRel());
     }
 }

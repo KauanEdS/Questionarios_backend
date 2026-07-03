@@ -1,4 +1,4 @@
-package br.ifmg.questionarios.controller;
+package br.ifmg.questionarios.resources;
 
 import br.ifmg.questionarios.dto.AuthLoginRequestDTO;
 import br.ifmg.questionarios.dto.AuthLoginResponseDTO;
@@ -16,11 +16,11 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/auth")
 @Tag(name = "Autenticacao", description = "Login de professores com JWT")
-public class AuthController {
+public class AuthResource {
 
     private final AuthService authService;
 
-    public AuthController(AuthService authService) {
+    public AuthResource(AuthService authService) {
         this.authService = authService;
     }
 

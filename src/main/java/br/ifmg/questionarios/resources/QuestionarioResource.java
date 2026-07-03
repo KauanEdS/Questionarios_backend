@@ -1,4 +1,4 @@
-package br.ifmg.questionarios.controller;
+package br.ifmg.questionarios.resources;
 
 import br.ifmg.questionarios.dto.EnvioQuestionarioResponseDTO;
 import br.ifmg.questionarios.dto.EstatisticaQuestionarioResponseDTO;
@@ -31,11 +31,11 @@ import static org.springframework.hateoas.server.mvc.WebMvcLinkBuilder.methodOn;
 @RestController
 @RequestMapping("/questionarios")
 @Tag(name = "Questionarios", description = "Criacao, envio, acesso e resposta de questionarios")
-public class QuestionarioController {
+public class QuestionarioResource {
 
     private final QuestionarioService questionarioService;
 
-    public QuestionarioController(QuestionarioService questionarioService) {
+    public QuestionarioResource(QuestionarioService questionarioService) {
         this.questionarioService = questionarioService;
     }
 
@@ -103,28 +103,28 @@ public class QuestionarioController {
     public ResponseEntity<EstatisticaQuestionarioResponseDTO> estatisticas(@PathVariable Long id,
                                                                        Authentication authentication) {
         EstatisticaQuestionarioResponseDTO response = questionarioService.estatisticas(id, authentication.getName());
-        response.add(linkTo(methodOn(QuestionarioController.class)
+        response.add(linkTo(methodOn(QuestionarioResource.class)
                 .estatisticas(id, null)).withSelfRel());
-        response.add(linkTo(methodOn(QuestionarioController.class)
+        response.add(linkTo(methodOn(QuestionarioResource.class)
                 .buscarPorId(id, null)).withRel("questionario"));
         return ResponseEntity.ok(response);
     }
 
     private void adicionarLinksQuestionario(QuestionarioResponseDTO response) {
-        response.add(linkTo(methodOn(QuestionarioController.class)
+        response.add(linkTo(methodOn(QuestionarioResource.class)
                 .buscarPorId(response.getId(), null)).withSelfRel());
-        response.add(linkTo(methodOn(QuestionarioController.class)
+        response.add(linkTo(methodOn(QuestionarioResource.class)
                 .adicionarPergunta(response.getId(), null, null)).withRel("perguntas"));
-        response.add(linkTo(methodOn(QuestionarioController.class)
+        response.add(linkTo(methodOn(QuestionarioResource.class)
                 .estatisticas(response.getId(), null)).withRel("estatisticas"));
     }
 
     private void adicionarLinksResultado(ResultadoResponseDTO response) {
-        response.add(linkTo(methodOn(ResultadoController.class)
+        response.add(linkTo(methodOn(ResultadoResource.class)
                 .resultado(response.getToken())).withSelfRel());
-        response.add(linkTo(methodOn(ResultadoController.class)
+        response.add(linkTo(methodOn(ResultadoResource.class)
                 .respostas(response.getToken())).withRel("respostas"));
-        response.add(linkTo(methodOn(ResultadoController.class)
+        response.add(linkTo(methodOn(ResultadoResource.class)
                 .estatisticas(response.getToken())).withRel("estatisticas"));
     }
 }

@@ -1,4 +1,4 @@
-package br.ifmg.questionarios.controller;
+package br.ifmg.questionarios.resources;
 
 import br.ifmg.questionarios.dto.ProfessorRequestDTO;
 import br.ifmg.questionarios.dto.ProfessorEmailUpdateRequestDTO;
@@ -25,11 +25,11 @@ import java.util.List;
 @RestController
 @RequestMapping("/professores")
 @Tag(name = "Professores", description = "Cadastro e gerenciamento de professores")
-public class ProfessorController {
+public class ProfessorResource {
 
     private final ProfessorService professorService;
 
-    public ProfessorController(ProfessorService professorService) {
+    public ProfessorResource(ProfessorService professorService) {
         this.professorService = professorService;
     }
 

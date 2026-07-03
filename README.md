@@ -2,6 +2,11 @@
 
 Backend Spring Boot para professores criarem questionarios, enviarem links temporarios por email/log, alunos responderem uma vez por token e o sistema corrigir automaticamente.
 
+## Integrantes
+
+- Kauan Eduardo da Silveira
+- Patrick Nunes Costa
+
 ## Tecnologias
 
 - Java 17+
@@ -69,7 +74,8 @@ Email real e opcional. Se `EMAIL_HOST` e `EMAIL_USERNAME` nao forem configurados
 8. `POST /questionarios/responder/{token}` para enviar respostas.
 9. `GET /resultados/{token}` para ver nota, acertos, erros e aproveitamento.
 10. `GET /respostas/{token}` para ver respostas enviadas.
-11. `GET /questionarios/{id}/estatisticas` para estatisticas por pergunta.
+11. `GET /estatisticas/{token}` para o aluno visualizar estatisticas por pergunta.
+12. `GET /questionarios/{id}/estatisticas` para o professor visualizar estatisticas por questionario.
 
 ## Exemplos JSON
 

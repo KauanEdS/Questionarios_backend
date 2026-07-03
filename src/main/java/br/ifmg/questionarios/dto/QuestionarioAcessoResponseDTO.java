@@ -5,25 +5,25 @@ import br.ifmg.questionarios.entity.TokenAcesso;
 import java.time.LocalDateTime;
 import java.util.List;
 
-public class QuestionarioAcessoResponse {
+public class QuestionarioAcessoResponseDTO {
 
     private String token;
     private LocalDateTime dataExpiracao;
-    private AlunoResponse aluno;
+    private AlunoResponseDTO aluno;
     private Long questionarioId;
     private String titulo;
     private String descricao;
-    private List<PerguntaAlunoResponse> perguntas;
+    private List<PerguntaAlunoResponseDTO> perguntas;
 
-    public QuestionarioAcessoResponse(TokenAcesso tokenAcesso) {
+    public QuestionarioAcessoResponseDTO(TokenAcesso tokenAcesso) {
         this.token = tokenAcesso.getToken();
         this.dataExpiracao = tokenAcesso.getDataExpiracao();
-        this.aluno = new AlunoResponse(tokenAcesso.getAluno());
+        this.aluno = new AlunoResponseDTO(tokenAcesso.getAluno());
         this.questionarioId = tokenAcesso.getQuestionario().getId();
         this.titulo = tokenAcesso.getQuestionario().getTitulo();
         this.descricao = tokenAcesso.getQuestionario().getDescricao();
         this.perguntas = tokenAcesso.getQuestionario().getPerguntas().stream()
-                .map(PerguntaAlunoResponse::new)
+                .map(PerguntaAlunoResponseDTO::new)
                 .toList();
     }
 
@@ -35,7 +35,7 @@ public class QuestionarioAcessoResponse {
         return dataExpiracao;
     }
 
-    public AlunoResponse getAluno() {
+    public AlunoResponseDTO getAluno() {
         return aluno;
     }
 
@@ -51,7 +51,7 @@ public class QuestionarioAcessoResponse {
         return descricao;
     }
 
-    public List<PerguntaAlunoResponse> getPerguntas() {
+    public List<PerguntaAlunoResponseDTO> getPerguntas() {
         return perguntas;
     }
 }

@@ -2,7 +2,7 @@ package br.ifmg.questionarios.dto;
 
 import java.math.BigDecimal;
 
-public class EstatisticaPerguntaResponse {
+public class EstatisticaPerguntaResponseDTO {
 
     private Long perguntaId;
     private String enunciado;
@@ -11,7 +11,7 @@ public class EstatisticaPerguntaResponse {
     private BigDecimal percentualAcertos;
     private BigDecimal percentualErros;
 
-    public EstatisticaPerguntaResponse(Long perguntaId, String enunciado, long quantidadeCorretas,
+    public EstatisticaPerguntaResponseDTO(Long perguntaId, String enunciado, long quantidadeCorretas,
                                        long quantidadeIncorretas, BigDecimal percentualAcertos,
                                        BigDecimal percentualErros) {
         this.perguntaId = perguntaId;

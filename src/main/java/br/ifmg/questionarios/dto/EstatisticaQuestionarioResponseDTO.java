@@ -1,16 +1,18 @@
 package br.ifmg.questionarios.dto;
 
+import org.springframework.hateoas.RepresentationModel;
+
 import java.util.List;
 
-public class EstatisticaQuestionarioResponse {
+public class EstatisticaQuestionarioResponseDTO extends RepresentationModel<EstatisticaQuestionarioResponseDTO> {
 
     private Long questionarioId;
     private String titulo;
     private long totalQuestionariosRespondidos;
-    private List<EstatisticaPerguntaResponse> perguntas;
+    private List<EstatisticaPerguntaResponseDTO> perguntas;
 
-    public EstatisticaQuestionarioResponse(Long questionarioId, String titulo, long totalQuestionariosRespondidos,
-                                           List<EstatisticaPerguntaResponse> perguntas) {
+    public EstatisticaQuestionarioResponseDTO(Long questionarioId, String titulo, long totalQuestionariosRespondidos,
+                                           List<EstatisticaPerguntaResponseDTO> perguntas) {
         this.questionarioId = questionarioId;
         this.titulo = titulo;
         this.totalQuestionariosRespondidos = totalQuestionariosRespondidos;
@@ -29,7 +31,7 @@ public class EstatisticaQuestionarioResponse {
         return totalQuestionariosRespondidos;
     }
 
-    public List<EstatisticaPerguntaResponse> getPerguntas() {
+    public List<EstatisticaPerguntaResponseDTO> getPerguntas() {
         return perguntas;
     }
 }

@@ -1,17 +1,19 @@
 package br.ifmg.questionarios.dto;
 
+import org.springframework.hateoas.RepresentationModel;
+
 import java.util.List;
 
-public class RespostasResponse {
+public class RespostasResponseDTO extends RepresentationModel<RespostasResponseDTO> {
 
     private String token;
-    private AlunoResponse aluno;
+    private AlunoResponseDTO aluno;
     private Long questionarioId;
     private String questionarioTitulo;
-    private List<RespostaAlunoResponse> respostas;
+    private List<RespostaAlunoResponseDTO> respostas;
 
-    public RespostasResponse(String token, AlunoResponse aluno, Long questionarioId,
-                             String questionarioTitulo, List<RespostaAlunoResponse> respostas) {
+    public RespostasResponseDTO(String token, AlunoResponseDTO aluno, Long questionarioId,
+                             String questionarioTitulo, List<RespostaAlunoResponseDTO> respostas) {
         this.token = token;
         this.aluno = aluno;
         this.questionarioId = questionarioId;
@@ -23,7 +25,7 @@ public class RespostasResponse {
         return token;
     }
 
-    public AlunoResponse getAluno() {
+    public AlunoResponseDTO getAluno() {
         return aluno;
     }
 
@@ -35,7 +37,7 @@ public class RespostasResponse {
         return questionarioTitulo;
     }
 
-    public List<RespostaAlunoResponse> getRespostas() {
+    public List<RespostaAlunoResponseDTO> getRespostas() {
         return respostas;
     }
 }

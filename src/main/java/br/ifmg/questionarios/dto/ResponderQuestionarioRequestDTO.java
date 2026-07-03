@@ -5,9 +5,9 @@ import jakarta.validation.constraints.NotEmpty;
 
 import java.util.List;
 
-public record ResponderQuestionarioRequest(
+public record ResponderQuestionarioRequestDTO(
         @Valid
         @NotEmpty(message = "Envie ao menos uma resposta")
-        List<RespostaPerguntaRequest> respostas
+        List<RespostaPerguntaRequestDTO> respostas
 ) {
 }

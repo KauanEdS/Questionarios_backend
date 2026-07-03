@@ -1,9 +1,9 @@
 package br.ifmg.questionarios.service;
 
-import br.ifmg.questionarios.dto.AuthLoginRequest;
-import br.ifmg.questionarios.dto.AuthLoginResponse;
+import br.ifmg.questionarios.dto.AuthLoginRequestDTO;
+import br.ifmg.questionarios.dto.AuthLoginResponseDTO;
 import br.ifmg.questionarios.dto.NewPasswordDTO;
-import br.ifmg.questionarios.dto.ProfessorResponse;
+import br.ifmg.questionarios.dto.ProfessorResponseDTO;
 import br.ifmg.questionarios.dto.RequestTokenDTO;
 import br.ifmg.questionarios.entity.PasswordRecover;
 import br.ifmg.questionarios.entity.Professor;
@@ -52,14 +52,14 @@ public class AuthService {
         this.emailQuestionarioService = emailQuestionarioService;
     }
 
-    public AuthLoginResponse login(AuthLoginRequest request) {
+    public AuthLoginResponseDTO login(AuthLoginRequestDTO request) {
         authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(request.email(), request.senha())
         );
 
         Professor professor = professorService.buscarPorEmail(request.email());
         String token = jwtService.generateToken(professor);
-        return new AuthLoginResponse(token, jwtService.getExpirationMinutes(), new ProfessorResponse(professor));
+        return new AuthLoginResponseDTO(token, jwtService.getExpirationMinutes(), new ProfessorResponseDTO(professor));
     }
 
     @Transactional

@@ -722,6 +722,14 @@
       "name": "Estatisticas",
       "item": [
         {
+          "name": "Estatisticas por token",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/estatisticas/{{tokenAcesso}}",
+            "description": "Endpoint publico para o aluno visualizar estatisticas apos responder o questionario."
+          }
+        },
+        {
           "name": "Estatisticas do questionario",
           "request": {
             "auth": {
@@ -735,7 +743,8 @@
               ]
             },
             "method": "GET",
-            "url": "{{baseUrl}}/questionarios/{{questionarioId}}/estatisticas"
+            "url": "{{baseUrl}}/questionarios/{{questionarioId}}/estatisticas",
+            "description": "Endpoint autenticado para o professor visualizar estatisticas do questionario."
           }
         }
       ]

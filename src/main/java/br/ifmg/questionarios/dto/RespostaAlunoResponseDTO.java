@@ -4,7 +4,7 @@ import br.ifmg.questionarios.entity.RespostaAluno;
 
 import java.math.BigDecimal;
 
-public class RespostaAlunoResponse {
+public class RespostaAlunoResponseDTO {
 
     private Long id;
     private Long perguntaId;
@@ -14,7 +14,7 @@ public class RespostaAlunoResponse {
     private String alternativaEscolhidaTexto;
     private boolean correta;
 
-    public RespostaAlunoResponse(RespostaAluno resposta) {
+    public RespostaAlunoResponseDTO(RespostaAluno resposta) {
         this.id = resposta.getId();
         this.perguntaId = resposta.getPergunta().getId();
         this.enunciado = resposta.getPergunta().getEnunciado();

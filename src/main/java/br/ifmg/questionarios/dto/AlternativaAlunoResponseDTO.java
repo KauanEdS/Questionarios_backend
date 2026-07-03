@@ -2,12 +2,12 @@ package br.ifmg.questionarios.dto;
 
 import br.ifmg.questionarios.entity.Alternativa;
 
-public class AlternativaAlunoResponse {
+public class AlternativaAlunoResponseDTO {
 
     private Long id;
     private String texto;
 
-    public AlternativaAlunoResponse(Alternativa alternativa) {
+    public AlternativaAlunoResponseDTO(Alternativa alternativa) {
         this.id = alternativa.getId();
         this.texto = alternativa.getTexto();
     }

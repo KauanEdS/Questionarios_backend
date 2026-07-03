@@ -9,7 +9,7 @@ import jakarta.validation.constraints.Size;
 import java.util.ArrayList;
 import java.util.List;
 
-public record QuestionarioRequest(
+public record QuestionarioRequestDTO(
         @NotBlank(message = "Titulo e obrigatorio")
         @Size(min = 3, max = 160, message = "Titulo deve ter entre 3 e 160 caracteres")
         String titulo,
@@ -21,9 +21,9 @@ public record QuestionarioRequest(
         Integer tempoValidadeTokenEmMinutos,
 
         @Valid
-        List<PerguntaRequest> perguntas
+        List<PerguntaRequestDTO> perguntas
 ) {
-    public List<PerguntaRequest> perguntasSeguras() {
+    public List<PerguntaRequestDTO> perguntasSeguras() {
         return perguntas == null ? new ArrayList<>() : perguntas;
     }
 }

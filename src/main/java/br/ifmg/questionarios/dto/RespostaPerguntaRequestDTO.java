@@ -2,7 +2,7 @@ package br.ifmg.questionarios.dto;
 
 import jakarta.validation.constraints.NotNull;
 
-public record RespostaPerguntaRequest(
+public record RespostaPerguntaRequestDTO(
         @NotNull(message = "ID da pergunta e obrigatorio")
         Long perguntaId,
 

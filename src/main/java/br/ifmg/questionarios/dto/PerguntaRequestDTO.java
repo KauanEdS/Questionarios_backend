@@ -11,7 +11,7 @@ import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 import java.util.List;
 
-public record PerguntaRequest(
+public record PerguntaRequestDTO(
         @NotBlank(message = "Enunciado e obrigatorio")
         String enunciado,
 
@@ -25,6 +25,6 @@ public record PerguntaRequest(
         @Valid
         @NotEmpty(message = "A pergunta deve possuir alternativas")
         @Size(min = 2, message = "A pergunta deve possuir pelo menos duas alternativas")
-        List<AlternativaRequest> alternativas
+        List<AlternativaRequestDTO> alternativas
 ) {
 }

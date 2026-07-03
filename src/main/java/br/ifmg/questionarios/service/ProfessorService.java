@@ -1,10 +1,10 @@
 package br.ifmg.questionarios.service;
 
-import br.ifmg.questionarios.dto.ProfessorRequest;
-import br.ifmg.questionarios.dto.ProfessorEmailUpdateRequest;
-import br.ifmg.questionarios.dto.ProfessorNameUpdateRequest;
-import br.ifmg.questionarios.dto.ProfessorPasswordUpdateRequest;
-import br.ifmg.questionarios.dto.ProfessorResponse;
+import br.ifmg.questionarios.dto.ProfessorRequestDTO;
+import br.ifmg.questionarios.dto.ProfessorEmailUpdateRequestDTO;
+import br.ifmg.questionarios.dto.ProfessorNameUpdateRequestDTO;
+import br.ifmg.questionarios.dto.ProfessorPasswordUpdateRequestDTO;
+import br.ifmg.questionarios.dto.ProfessorResponseDTO;
 import br.ifmg.questionarios.entity.Professor;
 import br.ifmg.questionarios.exception.BusinessException;
 import br.ifmg.questionarios.exception.ResourceNotFoundException;
@@ -30,7 +30,7 @@ public class ProfessorService implements UserDetailsService {
     }
 
     @Transactional
-    public ProfessorResponse cadastrar(ProfessorRequest request) {
+    public ProfessorResponseDTO cadastrar(ProfessorRequestDTO request) {
         if (professorRepository.existsByEmail(request.email())) {
             throw new BusinessException("Ja existe professor cadastrado com este email");
         }
@@ -40,7 +40,7 @@ public class ProfessorService implements UserDetailsService {
         professor.setEmail(request.email());
         professor.setSenha(passwordEncoder.encode(request.senha()));
 
-        return new ProfessorResponse(professorRepository.save(professor));
+        return new ProfessorResponseDTO(professorRepository.save(professor));
     }
 
     @Transactional(readOnly = true)
@@ -50,26 +50,26 @@ public class ProfessorService implements UserDetailsService {
     }
 
     @Transactional(readOnly = true)
-    public List<ProfessorResponse> listar() {
+    public List<ProfessorResponseDTO> listar() {
         return professorRepository.findAll().stream()
-                .map(ProfessorResponse::new)
+                .map(ProfessorResponseDTO::new)
                 .toList();
     }
 
     @Transactional(readOnly = true)
-    public ProfessorResponse buscarPerfil(String professorEmail) {
-        return new ProfessorResponse(buscarPorEmail(professorEmail));
+    public ProfessorResponseDTO buscarPerfil(String professorEmail) {
+        return new ProfessorResponseDTO(buscarPorEmail(professorEmail));
     }
 
     @Transactional
-    public ProfessorResponse atualizarNome(String professorEmail, ProfessorNameUpdateRequest request) {
+    public ProfessorResponseDTO atualizarNome(String professorEmail, ProfessorNameUpdateRequestDTO request) {
         Professor professor = buscarPorEmail(professorEmail);
         professor.setNome(request.nome());
-        return new ProfessorResponse(professorRepository.save(professor));
+        return new ProfessorResponseDTO(professorRepository.save(professor));
     }
 
     @Transactional
-    public ProfessorResponse atualizarEmail(String professorEmail, ProfessorEmailUpdateRequest request) {
+    public ProfessorResponseDTO atualizarEmail(String professorEmail, ProfessorEmailUpdateRequestDTO request) {
         Professor professor = buscarPorEmail(professorEmail);
 
         if (professorRepository.existsByEmailAndIdNot(request.email(), professor.getId())) {
@@ -77,11 +77,11 @@ public class ProfessorService implements UserDetailsService {
         }
 
         professor.setEmail(request.email());
-        return new ProfessorResponse(professorRepository.save(professor));
+        return new ProfessorResponseDTO(professorRepository.save(professor));
     }
 
     @Transactional
-    public void alterarSenha(String professorEmail, ProfessorPasswordUpdateRequest request) {
+    public void alterarSenha(String professorEmail, ProfessorPasswordUpdateRequestDTO request) {
         Professor professor = buscarPorEmail(professorEmail);
 
         if (!passwordEncoder.matches(request.senhaAtual(), professor.getSenha())) {

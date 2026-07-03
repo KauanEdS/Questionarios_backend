@@ -1,7 +1,7 @@
 package br.ifmg.questionarios.controller;
 
-import br.ifmg.questionarios.dto.AlunoRequest;
-import br.ifmg.questionarios.dto.AlunoResponse;
+import br.ifmg.questionarios.dto.AlunoRequestDTO;
+import br.ifmg.questionarios.dto.AlunoResponseDTO;
 import br.ifmg.questionarios.service.AlunoService;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -35,8 +35,8 @@ public class AlunoController {
     }
 
     @PostMapping
-    public ResponseEntity<AlunoResponse> cadastrar(@RequestBody @Valid AlunoRequest request) {
-        AlunoResponse response = alunoService.cadastrar(request);
+    public ResponseEntity<AlunoResponseDTO> cadastrar(@RequestBody @Valid AlunoRequestDTO request) {
+        AlunoResponseDTO response = alunoService.cadastrar(request);
         adicionarLinks(response);
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
                 .path("/{id}")
@@ -46,27 +46,27 @@ public class AlunoController {
     }
 
     @GetMapping
-    public ResponseEntity<List<AlunoResponse>> listar() {
-        List<AlunoResponse> alunos = alunoService.listar();
+    public ResponseEntity<List<AlunoResponseDTO>> listar() {
+        List<AlunoResponseDTO> alunos = alunoService.listar();
         alunos.forEach(this::adicionarLinks);
         return ResponseEntity.ok(alunos);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<AlunoResponse> buscar(@PathVariable Long id) {
-        AlunoResponse response = new AlunoResponse(alunoService.buscarEntidadePorId(id));
+    public ResponseEntity<AlunoResponseDTO> buscar(@PathVariable Long id) {
+        AlunoResponseDTO response = new AlunoResponseDTO(alunoService.buscarEntidadePorId(id));
         adicionarLinks(response);
         return ResponseEntity.ok(response);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<AlunoResponse> atualizar(@PathVariable Long id, @RequestBody @Valid AlunoRequest request) {
-        AlunoResponse response = alunoService.atualizar(id, request);
+    public ResponseEntity<AlunoResponseDTO> atualizar(@PathVariable Long id, @RequestBody @Valid AlunoRequestDTO request) {
+        AlunoResponseDTO response = alunoService.atualizar(id, request);
         adicionarLinks(response);
         return ResponseEntity.ok(response);
     }
 
-    private void adicionarLinks(AlunoResponse response) {
+    private void adicionarLinks(AlunoResponseDTO response) {
         response.add(linkTo(methodOn(AlunoController.class).buscar(response.getId())).withSelfRel());
     }
 }

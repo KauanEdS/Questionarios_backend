@@ -6,21 +6,21 @@ import br.ifmg.questionarios.entity.TipoPergunta;
 import java.math.BigDecimal;
 import java.util.List;
 
-public class PerguntaProfessorResponse {
+public class PerguntaProfessorResponseDTO {
 
     private Long id;
     private String enunciado;
     private TipoPergunta tipo;
     private BigDecimal pontuacao;
-    private List<AlternativaProfessorResponse> alternativas;
+    private List<AlternativaProfessorResponseDTO> alternativas;
 
-    public PerguntaProfessorResponse(Pergunta pergunta) {
+    public PerguntaProfessorResponseDTO(Pergunta pergunta) {
         this.id = pergunta.getId();
         this.enunciado = pergunta.getEnunciado();
         this.tipo = pergunta.getTipo();
         this.pontuacao = pergunta.getPontuacao();
         this.alternativas = pergunta.getAlternativas().stream()
-                .map(AlternativaProfessorResponse::new)
+                .map(AlternativaProfessorResponseDTO::new)
                 .toList();
     }
 
@@ -40,7 +40,7 @@ public class PerguntaProfessorResponse {
         return pontuacao;
     }
 
-    public List<AlternativaProfessorResponse> getAlternativas() {
+    public List<AlternativaProfessorResponseDTO> getAlternativas() {
         return alternativas;
     }
 }

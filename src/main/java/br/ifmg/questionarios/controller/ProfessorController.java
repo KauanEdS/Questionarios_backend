@@ -1,10 +1,10 @@
 package br.ifmg.questionarios.controller;
 
-import br.ifmg.questionarios.dto.ProfessorRequest;
-import br.ifmg.questionarios.dto.ProfessorEmailUpdateRequest;
-import br.ifmg.questionarios.dto.ProfessorNameUpdateRequest;
-import br.ifmg.questionarios.dto.ProfessorPasswordUpdateRequest;
-import br.ifmg.questionarios.dto.ProfessorResponse;
+import br.ifmg.questionarios.dto.ProfessorRequestDTO;
+import br.ifmg.questionarios.dto.ProfessorEmailUpdateRequestDTO;
+import br.ifmg.questionarios.dto.ProfessorNameUpdateRequestDTO;
+import br.ifmg.questionarios.dto.ProfessorPasswordUpdateRequestDTO;
+import br.ifmg.questionarios.dto.ProfessorResponseDTO;
 import br.ifmg.questionarios.service.ProfessorService;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -34,8 +34,8 @@ public class ProfessorController {
     }
 
     @PostMapping
-    public ResponseEntity<ProfessorResponse> cadastrar(@RequestBody @Valid ProfessorRequest request) {
-        ProfessorResponse response = professorService.cadastrar(request);
+    public ResponseEntity<ProfessorResponseDTO> cadastrar(@RequestBody @Valid ProfessorRequestDTO request) {
+        ProfessorResponseDTO response = professorService.cadastrar(request);
         URI location = ServletUriComponentsBuilder.fromCurrentRequest()
                 .path("/{id}")
                 .buildAndExpand(response.getId())
@@ -45,33 +45,33 @@ public class ProfessorController {
 
     @GetMapping
     @SecurityRequirement(name = "bearerAuth")
-    public ResponseEntity<List<ProfessorResponse>> listar() {
+    public ResponseEntity<List<ProfessorResponseDTO>> listar() {
         return ResponseEntity.ok(professorService.listar());
     }
 
     @GetMapping("/me")
     @SecurityRequirement(name = "bearerAuth")
-    public ResponseEntity<ProfessorResponse> meuPerfil(Authentication authentication) {
+    public ResponseEntity<ProfessorResponseDTO> meuPerfil(Authentication authentication) {
         return ResponseEntity.ok(professorService.buscarPerfil(authentication.getName()));
     }
 
     @PutMapping("/me/nome")
     @SecurityRequirement(name = "bearerAuth")
-    public ResponseEntity<ProfessorResponse> atualizarNome(@RequestBody @Valid ProfessorNameUpdateRequest request,
+    public ResponseEntity<ProfessorResponseDTO> atualizarNome(@RequestBody @Valid ProfessorNameUpdateRequestDTO request,
                                                            Authentication authentication) {
         return ResponseEntity.ok(professorService.atualizarNome(authentication.getName(), request));
     }
 
     @PutMapping("/me/email")
     @SecurityRequirement(name = "bearerAuth")
-    public ResponseEntity<ProfessorResponse> atualizarEmail(@RequestBody @Valid ProfessorEmailUpdateRequest request,
+    public ResponseEntity<ProfessorResponseDTO> atualizarEmail(@RequestBody @Valid ProfessorEmailUpdateRequestDTO request,
                                                             Authentication authentication) {
         return ResponseEntity.ok(professorService.atualizarEmail(authentication.getName(), request));
     }
 
     @PutMapping("/me/senha")
     @SecurityRequirement(name = "bearerAuth")
-    public ResponseEntity<Void> alterarSenha(@RequestBody @Valid ProfessorPasswordUpdateRequest request,
+    public ResponseEntity<Void> alterarSenha(@RequestBody @Valid ProfessorPasswordUpdateRequestDTO request,
                                              Authentication authentication) {
         professorService.alterarSenha(authentication.getName(), request);
         return ResponseEntity.noContent().build();

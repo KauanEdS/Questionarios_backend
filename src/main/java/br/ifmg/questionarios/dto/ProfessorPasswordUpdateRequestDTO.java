@@ -3,7 +3,7 @@ package br.ifmg.questionarios.dto;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
-public record ProfessorPasswordUpdateRequest(
+public record ProfessorPasswordUpdateRequestDTO(
         @NotBlank(message = "Senha atual e obrigatoria")
         String senhaAtual,
 

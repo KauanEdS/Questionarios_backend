@@ -6,25 +6,25 @@ import org.springframework.hateoas.RepresentationModel;
 import java.time.LocalDateTime;
 import java.util.List;
 
-public class QuestionarioResponse extends RepresentationModel<QuestionarioResponse> {
+public class QuestionarioResponseDTO extends RepresentationModel<QuestionarioResponseDTO> {
 
     private Long id;
     private String titulo;
     private String descricao;
     private LocalDateTime dataCriacao;
     private Integer tempoValidadeTokenEmMinutos;
-    private ProfessorResponse professor;
-    private List<PerguntaProfessorResponse> perguntas;
+    private ProfessorResponseDTO professor;
+    private List<PerguntaProfessorResponseDTO> perguntas;
 
-    public QuestionarioResponse(Questionario questionario) {
+    public QuestionarioResponseDTO(Questionario questionario) {
         this.id = questionario.getId();
         this.titulo = questionario.getTitulo();
         this.descricao = questionario.getDescricao();
         this.dataCriacao = questionario.getDataCriacao();
         this.tempoValidadeTokenEmMinutos = questionario.getTempoValidadeTokenEmMinutos();
-        this.professor = new ProfessorResponse(questionario.getProfessor());
+        this.professor = new ProfessorResponseDTO(questionario.getProfessor());
         this.perguntas = questionario.getPerguntas().stream()
-                .map(PerguntaProfessorResponse::new)
+                .map(PerguntaProfessorResponseDTO::new)
                 .toList();
     }
 
@@ -48,11 +48,11 @@ public class QuestionarioResponse extends RepresentationModel<QuestionarioRespon
         return tempoValidadeTokenEmMinutos;
     }
 
-    public ProfessorResponse getProfessor() {
+    public ProfessorResponseDTO getProfessor() {
         return professor;
     }
 
-    public List<PerguntaProfessorResponse> getPerguntas() {
+    public List<PerguntaProfessorResponseDTO> getPerguntas() {
         return perguntas;
     }
 }

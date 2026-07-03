@@ -5,10 +5,10 @@ import org.springframework.hateoas.RepresentationModel;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 
-public class ResultadoResponse extends RepresentationModel<ResultadoResponse> {
+public class ResultadoResponseDTO extends RepresentationModel<ResultadoResponseDTO> {
 
     private String token;
-    private AlunoResponse aluno;
+    private AlunoResponseDTO aluno;
     private Long questionarioId;
     private String questionarioTitulo;
     private BigDecimal notaFinal;
@@ -17,7 +17,7 @@ public class ResultadoResponse extends RepresentationModel<ResultadoResponse> {
     private long quantidadeErros;
     private BigDecimal percentualAproveitamento;
 
-    public ResultadoResponse(String token, AlunoResponse aluno, Long questionarioId, String questionarioTitulo,
+    public ResultadoResponseDTO(String token, AlunoResponseDTO aluno, Long questionarioId, String questionarioTitulo,
                              BigDecimal notaFinal, BigDecimal pontuacaoMaxima, long quantidadeAcertos,
                              long quantidadeErros) {
         this.token = token;
@@ -43,7 +43,7 @@ public class ResultadoResponse extends RepresentationModel<ResultadoResponse> {
         return token;
     }
 
-    public AlunoResponse getAluno() {
+    public AlunoResponseDTO getAluno() {
         return aluno;
     }
 

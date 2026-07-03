@@ -47,6 +47,7 @@ public class SecurityConfig {
                                 "/questionarios/responder/**",
                                 "/resultados/**",
                                 "/respostas/**",
+                                "/estatisticas/**",
                                 "/swagger-ui.html",
                                 "/swagger-ui/**",
                                 "/api-docs/**",

@@ -2,13 +2,13 @@ package br.ifmg.questionarios.dto;
 
 import br.ifmg.questionarios.entity.Professor;
 
-public class ProfessorResponse {
+public class ProfessorResponseDTO {
 
     private Long id;
     private String nome;
     private String email;
 
-    public ProfessorResponse(Professor professor) {
+    public ProfessorResponseDTO(Professor professor) {
         this.id = professor.getId();
         this.nome = professor.getNome();
         this.email = professor.getEmail();

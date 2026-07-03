@@ -1,7 +1,7 @@
 package br.ifmg.questionarios.controller;
 
-import br.ifmg.questionarios.dto.AuthLoginRequest;
-import br.ifmg.questionarios.dto.AuthLoginResponse;
+import br.ifmg.questionarios.dto.AuthLoginRequestDTO;
+import br.ifmg.questionarios.dto.AuthLoginResponseDTO;
 import br.ifmg.questionarios.dto.NewPasswordDTO;
 import br.ifmg.questionarios.dto.RequestTokenDTO;
 import br.ifmg.questionarios.service.AuthService;
@@ -25,7 +25,7 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<AuthLoginResponse> login(@RequestBody @Valid AuthLoginRequest request) {
+    public ResponseEntity<AuthLoginResponseDTO> login(@RequestBody @Valid AuthLoginRequestDTO request) {
         return ResponseEntity.ok(authService.login(request));
     }
 

@@ -1,13 +1,13 @@
 package br.ifmg.questionarios.dto;
 
-public class AuthLoginResponse {
+public class AuthLoginResponseDTO {
 
     private String token;
     private String tipo = "Bearer";
     private Long expiresInMinutes;
-    private ProfessorResponse professor;
+    private ProfessorResponseDTO professor;
 
-    public AuthLoginResponse(String token, Long expiresInMinutes, ProfessorResponse professor) {
+    public AuthLoginResponseDTO(String token, Long expiresInMinutes, ProfessorResponseDTO professor) {
         this.token = token;
         this.expiresInMinutes = expiresInMinutes;
         this.professor = professor;
@@ -25,7 +25,7 @@ public class AuthLoginResponse {
         return expiresInMinutes;
     }
 
-    public ProfessorResponse getProfessor() {
+    public ProfessorResponseDTO getProfessor() {
         return professor;
     }
 }

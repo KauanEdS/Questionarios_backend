@@ -1,18 +1,18 @@
 package br.ifmg.questionarios.service;
 
-import br.ifmg.questionarios.dto.AlunoResponse;
-import br.ifmg.questionarios.dto.AlternativaRequest;
-import br.ifmg.questionarios.dto.EnvioQuestionarioResponse;
-import br.ifmg.questionarios.dto.EstatisticaPerguntaResponse;
-import br.ifmg.questionarios.dto.EstatisticaQuestionarioResponse;
-import br.ifmg.questionarios.dto.PerguntaRequest;
-import br.ifmg.questionarios.dto.QuestionarioAcessoResponse;
-import br.ifmg.questionarios.dto.QuestionarioRequest;
-import br.ifmg.questionarios.dto.QuestionarioResponse;
-import br.ifmg.questionarios.dto.ResponderQuestionarioRequest;
-import br.ifmg.questionarios.dto.RespostaAlunoResponse;
-import br.ifmg.questionarios.dto.RespostasResponse;
-import br.ifmg.questionarios.dto.ResultadoResponse;
+import br.ifmg.questionarios.dto.AlunoResponseDTO;
+import br.ifmg.questionarios.dto.AlternativaRequestDTO;
+import br.ifmg.questionarios.dto.EnvioQuestionarioResponseDTO;
+import br.ifmg.questionarios.dto.EstatisticaPerguntaResponseDTO;
+import br.ifmg.questionarios.dto.EstatisticaQuestionarioResponseDTO;
+import br.ifmg.questionarios.dto.PerguntaRequestDTO;
+import br.ifmg.questionarios.dto.QuestionarioAcessoResponseDTO;
+import br.ifmg.questionarios.dto.QuestionarioRequestDTO;
+import br.ifmg.questionarios.dto.QuestionarioResponseDTO;
+import br.ifmg.questionarios.dto.ResponderQuestionarioRequestDTO;
+import br.ifmg.questionarios.dto.RespostaAlunoResponseDTO;
+import br.ifmg.questionarios.dto.RespostasResponseDTO;
+import br.ifmg.questionarios.dto.ResultadoResponseDTO;
 import br.ifmg.questionarios.entity.Alternativa;
 import br.ifmg.questionarios.entity.Aluno;
 import br.ifmg.questionarios.entity.Pergunta;
@@ -68,7 +68,7 @@ public class QuestionarioService {
     }
 
     @Transactional
-    public QuestionarioResponse criar(QuestionarioRequest request, String professorEmail) {
+    public QuestionarioResponseDTO criar(QuestionarioRequestDTO request, String professorEmail) {
         Professor professor = professorService.buscarPorEmail(professorEmail);
 
         Questionario questionario = new Questionario();
@@ -81,33 +81,33 @@ public class QuestionarioService {
                 questionario.addPergunta(criarPergunta(perguntaRequest))
         );
 
-        return new QuestionarioResponse(questionarioRepository.save(questionario));
+        return new QuestionarioResponseDTO(questionarioRepository.save(questionario));
     }
 
     @Transactional(readOnly = true)
-    public List<QuestionarioResponse> listar(String professorEmail) {
+    public List<QuestionarioResponseDTO> listar(String professorEmail) {
         Professor professor = professorService.buscarPorEmail(professorEmail);
         return questionarioRepository.findByProfessorIdOrderByDataCriacaoDesc(professor.getId())
                 .stream()
-                .map(QuestionarioResponse::new)
+                .map(QuestionarioResponseDTO::new)
                 .toList();
     }
 
     @Transactional(readOnly = true)
-    public QuestionarioResponse buscarPorId(Long id, String professorEmail) {
+    public QuestionarioResponseDTO buscarPorId(Long id, String professorEmail) {
         Questionario questionario = buscarQuestionarioDoProfessor(id, professorEmail);
-        return new QuestionarioResponse(questionario);
+        return new QuestionarioResponseDTO(questionario);
     }
 
     @Transactional
-    public QuestionarioResponse adicionarPergunta(Long questionarioId, PerguntaRequest request, String professorEmail) {
+    public QuestionarioResponseDTO adicionarPergunta(Long questionarioId, PerguntaRequestDTO request, String professorEmail) {
         Questionario questionario = buscarQuestionarioDoProfessor(questionarioId, professorEmail);
         questionario.addPergunta(criarPergunta(request));
-        return new QuestionarioResponse(questionarioRepository.save(questionario));
+        return new QuestionarioResponseDTO(questionarioRepository.save(questionario));
     }
 
     @Transactional
-    public EnvioQuestionarioResponse enviarParaAluno(Long questionarioId, Long alunoId, String professorEmail) {
+    public EnvioQuestionarioResponseDTO enviarParaAluno(Long questionarioId, Long alunoId, String professorEmail) {
         Questionario questionario = buscarQuestionarioDoProfessor(questionarioId, professorEmail);
         if (questionario.getPerguntas().isEmpty()) {
             throw new BusinessException("Questionario precisa possuir ao menos uma pergunta antes do envio");
@@ -125,17 +125,17 @@ public class QuestionarioService {
         String link = montarLink(salvo.getToken());
         emailQuestionarioService.enviarLink(salvo, link);
 
-        return new EnvioQuestionarioResponse(salvo, link);
+        return new EnvioQuestionarioResponseDTO(salvo, link);
     }
 
     @Transactional(readOnly = true)
-    public QuestionarioAcessoResponse acessarPorToken(String token) {
+    public QuestionarioAcessoResponseDTO acessarPorToken(String token) {
         TokenAcesso tokenAcesso = validarTokenParaUso(token);
-        return new QuestionarioAcessoResponse(tokenAcesso);
+        return new QuestionarioAcessoResponseDTO(tokenAcesso);
     }
 
     @Transactional
-    public ResultadoResponse responder(String token, ResponderQuestionarioRequest request) {
+    public ResultadoResponseDTO responder(String token, ResponderQuestionarioRequestDTO request) {
         TokenAcesso tokenAcesso = validarTokenParaUso(token);
         Questionario questionario = tokenAcesso.getQuestionario();
 
@@ -153,22 +153,22 @@ public class QuestionarioService {
     }
 
     @Transactional(readOnly = true)
-    public ResultadoResponse resultado(String token) {
+    public ResultadoResponseDTO resultado(String token) {
         TokenAcesso tokenAcesso = buscarToken(token);
         List<RespostaAluno> respostas = respostasDoToken(tokenAcesso);
         return montarResultado(tokenAcesso, respostas);
     }
 
     @Transactional(readOnly = true)
-    public RespostasResponse respostas(String token) {
+    public RespostasResponseDTO respostas(String token) {
         TokenAcesso tokenAcesso = buscarToken(token);
-        List<RespostaAlunoResponse> respostas = respostasDoToken(tokenAcesso).stream()
-                .map(RespostaAlunoResponse::new)
+        List<RespostaAlunoResponseDTO> respostas = respostasDoToken(tokenAcesso).stream()
+                .map(RespostaAlunoResponseDTO::new)
                 .toList();
 
-        return new RespostasResponse(
+        return new RespostasResponseDTO(
                 tokenAcesso.getToken(),
-                new AlunoResponse(tokenAcesso.getAluno()),
+                new AlunoResponseDTO(tokenAcesso.getAluno()),
                 tokenAcesso.getQuestionario().getId(),
                 tokenAcesso.getQuestionario().getTitulo(),
                 respostas
@@ -176,20 +176,31 @@ public class QuestionarioService {
     }
 
     @Transactional(readOnly = true)
-    public EstatisticaQuestionarioResponse estatisticas(Long questionarioId, String professorEmail) {
+    public EstatisticaQuestionarioResponseDTO estatisticas(Long questionarioId, String professorEmail) {
         Questionario questionario = buscarQuestionarioDoProfessor(questionarioId, professorEmail);
-        List<RespostaAluno> respostas = respostaAlunoRepository.findByQuestionarioId(questionarioId);
+        return montarEstatisticas(questionario);
+    }
+
+    @Transactional(readOnly = true)
+    public EstatisticaQuestionarioResponseDTO estatisticasPorToken(String token) {
+        TokenAcesso tokenAcesso = buscarToken(token);
+        respostasDoToken(tokenAcesso);
+        return montarEstatisticas(tokenAcesso.getQuestionario());
+    }
+
+    private EstatisticaQuestionarioResponseDTO montarEstatisticas(Questionario questionario) {
+        List<RespostaAluno> respostas = respostaAlunoRepository.findByQuestionarioId(questionario.getId());
 
         long totalRespondidos = respostas.stream()
                 .map(resposta -> resposta.getTokenAcesso().getId())
                 .distinct()
                 .count();
 
-        List<EstatisticaPerguntaResponse> perguntas = questionario.getPerguntas().stream()
+        List<EstatisticaPerguntaResponseDTO> perguntas = questionario.getPerguntas().stream()
                 .map(pergunta -> estatisticaDaPergunta(pergunta, respostas))
                 .toList();
 
-        return new EstatisticaQuestionarioResponse(
+        return new EstatisticaQuestionarioResponseDTO(
                 questionario.getId(),
                 questionario.getTitulo(),
                 totalRespondidos,
@@ -207,7 +218,7 @@ public class QuestionarioService {
         return questionario;
     }
 
-    private Pergunta criarPergunta(PerguntaRequest request) {
+    private Pergunta criarPergunta(PerguntaRequestDTO request) {
         Pergunta pergunta = new Pergunta();
         pergunta.setEnunciado(request.enunciado());
         pergunta.setTipo(request.tipo());
@@ -224,7 +235,7 @@ public class QuestionarioService {
         return pergunta;
     }
 
-    private Alternativa criarAlternativa(AlternativaRequest request) {
+    private Alternativa criarAlternativa(AlternativaRequestDTO request) {
         Alternativa alternativa = new Alternativa();
         alternativa.setTexto(request.texto());
         alternativa.setCorreta(Boolean.TRUE.equals(request.correta()));
@@ -247,7 +258,7 @@ public class QuestionarioService {
         return tokenAcesso;
     }
 
-    private Map<Long, Long> indexarRespostas(ResponderQuestionarioRequest request) {
+    private Map<Long, Long> indexarRespostas(ResponderQuestionarioRequestDTO request) {
         Map<Long, Long> respostas = new HashMap<>();
         Set<Long> perguntasRepetidas = new HashSet<>();
 
@@ -291,7 +302,7 @@ public class QuestionarioService {
         return resposta;
     }
 
-    private ResultadoResponse montarResultado(TokenAcesso tokenAcesso, List<RespostaAluno> respostas) {
+    private ResultadoResponseDTO montarResultado(TokenAcesso tokenAcesso, List<RespostaAluno> respostas) {
         BigDecimal notaFinal = respostas.stream()
                 .filter(RespostaAluno::isCorreta)
                 .map(resposta -> resposta.getPergunta().getPontuacao())
@@ -304,9 +315,9 @@ public class QuestionarioService {
         long acertos = respostas.stream().filter(RespostaAluno::isCorreta).count();
         long erros = respostas.stream().filter(resposta -> !resposta.isCorreta()).count();
 
-        return new ResultadoResponse(
+        return new ResultadoResponseDTO(
                 tokenAcesso.getToken(),
-                new AlunoResponse(tokenAcesso.getAluno()),
+                new AlunoResponseDTO(tokenAcesso.getAluno()),
                 tokenAcesso.getQuestionario().getId(),
                 tokenAcesso.getQuestionario().getTitulo(),
                 notaFinal,
@@ -324,7 +335,7 @@ public class QuestionarioService {
         return respostas;
     }
 
-    private EstatisticaPerguntaResponse estatisticaDaPergunta(Pergunta pergunta, List<RespostaAluno> respostas) {
+    private EstatisticaPerguntaResponseDTO estatisticaDaPergunta(Pergunta pergunta, List<RespostaAluno> respostas) {
         long corretas = respostas.stream()
                 .filter(resposta -> resposta.getPergunta().getId().equals(pergunta.getId()))
                 .filter(RespostaAluno::isCorreta)
@@ -339,7 +350,7 @@ public class QuestionarioService {
         BigDecimal percentualAcertos = percentual(corretas, total);
         BigDecimal percentualErros = percentual(incorretas, total);
 
-        return new EstatisticaPerguntaResponse(
+        return new EstatisticaPerguntaResponseDTO(
                 pergunta.getId(),
                 pergunta.getEnunciado(),
                 corretas,

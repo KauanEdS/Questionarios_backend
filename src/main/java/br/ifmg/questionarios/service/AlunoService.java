@@ -1,7 +1,7 @@
 package br.ifmg.questionarios.service;
 
-import br.ifmg.questionarios.dto.AlunoRequest;
-import br.ifmg.questionarios.dto.AlunoResponse;
+import br.ifmg.questionarios.dto.AlunoRequestDTO;
+import br.ifmg.questionarios.dto.AlunoResponseDTO;
 import br.ifmg.questionarios.entity.Aluno;
 import br.ifmg.questionarios.exception.BusinessException;
 import br.ifmg.questionarios.exception.ResourceNotFoundException;
@@ -21,7 +21,7 @@ public class AlunoService {
     }
 
     @Transactional
-    public AlunoResponse cadastrar(AlunoRequest request) {
+    public AlunoResponseDTO cadastrar(AlunoRequestDTO request) {
         if (alunoRepository.existsByEmail(request.email())) {
             throw new BusinessException("Ja existe aluno cadastrado com este email");
         }
@@ -34,18 +34,18 @@ public class AlunoService {
         aluno.setEmail(request.email());
         aluno.setMatricula(request.matricula());
 
-        return new AlunoResponse(alunoRepository.save(aluno));
+        return new AlunoResponseDTO(alunoRepository.save(aluno));
     }
 
     @Transactional(readOnly = true)
-    public List<AlunoResponse> listar() {
+    public List<AlunoResponseDTO> listar() {
         return alunoRepository.findAll().stream()
-                .map(AlunoResponse::new)
+                .map(AlunoResponseDTO::new)
                 .toList();
     }
 
     @Transactional
-    public AlunoResponse atualizar(Long id, AlunoRequest request) {
+    public AlunoResponseDTO atualizar(Long id, AlunoRequestDTO request) {
         Aluno aluno = buscarEntidadePorId(id);
 
         if (alunoRepository.existsByEmailAndIdNot(request.email(), id)) {
@@ -59,7 +59,7 @@ public class AlunoService {
         aluno.setEmail(request.email());
         aluno.setMatricula(request.matricula());
 
-        return new AlunoResponse(alunoRepository.save(aluno));
+        return new AlunoResponseDTO(alunoRepository.save(aluno));
     }
 
     @Transactional(readOnly = true)
